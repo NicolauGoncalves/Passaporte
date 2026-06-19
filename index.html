@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passaporte Interestelar</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+
+        body { 
+            background: #050510 url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=1000') no-repeat center center fixed; 
+            background-size: cover;
+            color: #fff; 
+            font-family: 'Roboto', sans-serif; 
+            text-align: center; 
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .header {
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #00ffcc;
+            backdrop-filter: blur(5px);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        h1 { font-family: 'Orbitron', sans-serif; color: #00ffcc; font-size: 1.8em; margin: 0 0 10px 0; text-transform: uppercase; }
+        p { margin: 0; color: #aaa; font-size: 0.9em; }
+
+        #alerta {
+            display: none;
+            background: #00ffcc;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .progress-container { width: 100%; max-width: 500px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 30px; border: 1px solid #444; overflow: hidden; }
+        .progress-bar { height: 10px; background: #00ffcc; width: 0%; transition: width 0.5s ease-in-out; box-shadow: 0 0 10px #00ffcc; }
+
+        .grid-estacoes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .estacao {
+            background: rgba(20, 20, 30, 0.8);
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 15px 10px;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            cursor: pointer; 
+        }
+
+        .estacao:hover {
+            border-color: #555;
+            background: rgba(40, 40, 50, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .estacao h3 { margin: 0; font-family: 'Orbitron', sans-serif; font-size: 1em; color: #555; pointer-events: none;}
+        .estacao span { font-size: 0.8em; color: #666; margin-top: 5px; pointer-events: none;}
+        .icon { font-size: 2em; opacity: 0.3; margin-bottom: 10px; pointer-events: none;}
+
+        .carimbado {
+            border-color: #00ffcc !important;
+            background: rgba(0, 255, 204, 0.1) !important;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+            pointer-events: none; 
+        }
+        .carimbado h3 { color: #00ffcc; text-shadow: 0 0 5px #00ffcc; }
+        .carimbado span { color: #fff; }
+        .carimbado .icon { opacity: 1; color: #00ffcc; text-shadow: 0 0 10px #00ffcc; }
+
+        #formularioFinal {
+            display: none;
+            margin-top: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #ffaa00;
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.3);
+        }
+
+        #formularioFinal h2 { color: #ffaa00; font-family: 'Orbitron', sans-serif; margin-top: 0; }
+        
+        input[type="text"] {
+            width: 90%;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #aaa;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        button.btn-final {
+            padding: 12px 25px;
+            background: #ffaa00;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.2s;
+            width: 100%;
+        }
+        button.btn-final:hover { background: #ffcc00; box-shadow: 0 0 15px #ffcc00; }
+
+        /* Nova área onde a imagem vai aparecer */
+        #resultado-imagem {
+            display: none;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        #resultado-imagem h2 { color: #00ffcc; font-family: 'Orbitron', sans-serif; }
+        
+        #img-certificado {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #00ffcc;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .btn-download-img {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #00ffcc;
+            color: #000;
+            text-decoration: none;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            border-radius: 5px;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px #00ffcc;
+            transition: 0.2s;
+        }
+
+        .btn-download-img:hover { background: #00ccaa; box-shadow: 0 0 20px #00ccaa; }
+
+        .btn-reset { margin-top: 40px; background: transparent; border: 1px solid #444; color: #666; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-size: 0.8em; margin-bottom: 50px;}
+
+        /* ========================================= */
+        /* TEMPLATE DO CERTIFICADO                   */
+        /* ========================================= */
+        #area-certificado-oculta {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            opacity: 0; 
+        }
+        
+        #certificado-layout {
+            width: 800px;
+            height: 600px;
+            background: #000 url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1000') no-repeat center center;
+            background-size: cover;
+            color: #fff;
+            position: relative;
+            padding: 40px;
+            box-sizing: border-box;
+            text-align: center;
+            border: 10px solid #00ffcc;
+        }
+
+        #certificado-layout::after {
+            content: '';
+            position: absolute;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            pointer-events: none;
+        }
+
+        .cert-header { font-family: 'Orbitron', sans-serif; font-size: 2em; color: #ffaa00; margin-top: 30px; letter-spacing: 5px;}
+        .cert-sub { font-family: 'Roboto', sans-serif; font-size: 1.2em; margin-top: 40px; color: #ddd;}
+        .cert-nome { font-family: 'Orbitron', sans-serif; font-size: 3em; color: #00ffcc; margin: 20px 0; text-transform: uppercase; border-bottom: 2px solid #555; display: inline-block; padding: 0 40px 10px;}
+        .cert-body { font-family: 'Roboto', sans-serif; font-size: 1.2em; max-width: 600px; margin: 0 auto; line-height: 1.5;}
+        .cert-title { font-family: 'Orbitron', sans-serif; font-size: 1.8em; color: #fff; margin-top: 30px; text-shadow: 0 0 10px #fff;}
+        .cert-footer { margin-top: 50px; font-family: 'Share Tech Mono', monospace; color: #888; display: flex; justify-content: space-between; padding: 0 50px;}
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Passaporte Espacial</h1>
+        <p>Explore as estações para receber seu título oficial.</p>
+        <p style="color: #00ffcc; font-size: 0.8em; margin-top: 10px;">(Clique nos blocos abaixo para simular o QR Code)</p>
+    </div>
+
+    <div id="alerta">Coordenada registrada com sucesso!</div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="barraProgresso"></div>
+    </div>
+
+    <div class="grid-estacoes">
+        <div id="estacao-1" class="estacao" onclick="registrarEstacao('1')"><div class="icon">⏳</div><h3>Grupo 1</h3><span>Tempo Relativo</span></div>
+        <div id="estacao-2" class="estacao" onclick="registrarEstacao('2')"><div class="icon">⚫</div><h3>Grupo 2</h3><span>Buracos Negros</span></div>
+        <div id="estacao-3" class="estacao" onclick="registrarEstacao('3')"><div class="icon">🚀</div><h3>Grupo 3</h3><span>Viagem Espacial</span></div>
+        <div id="estacao-4" class="estacao" onclick="registrarEstacao('4')"><div class="icon">🌍</div><h3>Grupo 4</h3><span>Planetas Habitáveis</span></div>
+        <div id="estacao-5" class="estacao" onclick="registrarEstacao('5')"><div class="icon">📚</div><h3>Grupo 5</h3><span>As 5 Dimensões</span></div>
+    </div>
+
+    <div id="formularioFinal">
+        <h2>Missão Concluída!</h2>
+        <p>Você completou as 5 estações. Digite seu nome para gerar seu certificado.</p>
+        <br>
+        <input type="text" id="nomeVisitante" placeholder="Ex: Cooper" required>
+        <button class="btn-final" onclick="gerarCertificado()">Gerar Certificado</button>
+    </div>
+
+    <div id="resultado-imagem">
+        <h2>Seu Certificado Oficial:</h2>
+        <p>Tire um print ou clique no botão abaixo para salvar a imagem no seu dispositivo.</p>
+        <img id="img-certificado" src="" alt="Certificado Gerado">
+        <br>
+        <a id="btn-download-img" class="btn-download-img" href="#" download="Certificado_Interestelar.png">Salvar Imagem</a>
+    </div>
+
+    <button class="btn-reset" onclick="resetarPassaporte()">Resetar Passaporte (Limpar Teste)</button>
+
+    <div id="area-certificado-oculta">
+        <div id="certificado-layout">
+            <div class="cert-header">KNOWLEDGE FAIR 2026</div>
+            <div class="cert-sub">CERTIFICAMOS QUE</div>
+            <div class="cert-nome" id="nomeNoCertificado">NOME DO VISITANTE</div>
+            <div class="cert-body">
+                Completou com êxito todas as missões pelas anomalias gravitacionais, viagens interestelares e dimensões do espaço-tempo, recebendo o título oficial de:
+            </div>
+            <div class="cert-title">EXPLORADOR DO ESPAÇO-TEMPO</div>
+            <div class="cert-footer">
+                <span>Middle 4 - Projeto Interestelar</span>
+                <span id="dataCertificado"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let passaporte = JSON.parse(localStorage.getItem('passaporteFair')) || [];
+        let timeoutAlerta;
+
+        const params = new URLSearchParams(window.location.search);
+        const estacaoURL = params.get('estacao');
+        if (estacaoURL && estacaoURL >= 1 && estacaoURL <= 5) {
+            registrarEstacao(estacaoURL);
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        function registrarEstacao(numero) {
+            numero = String(numero);
+            if (!passaporte.includes(numero)) {
+                passaporte.push(numero);
+                localStorage.setItem('passaporteFair', JSON.stringify(passaporte));
+                
+                let alerta = document.getElementById('alerta');
+                alerta.style.display = 'block';
+                clearTimeout(timeoutAlerta);
+                timeoutAlerta = setTimeout(() => { alerta.style.display = 'none'; }, 2000);
+                
+                atualizarInterface();
+            }
+        }
+
+        function atualizarInterface() {
+            passaporte.forEach(num => {
+                let card = document.getElementById('estacao-' + num);
+                if (card) {
+                    card.classList.add('carimbado');
+                    card.querySelector('h3').innerText = "CONCLUÍDO";
+                }
+            });
+
+            let porcentagem = (passaporte.length / 5) * 100;
+            document.getElementById('barraProgresso').style.width = porcentagem + '%';
+
+            if (passaporte.length === 5 && document.getElementById('resultado-imagem').style.display !== 'block') {
+                document.getElementById('formularioFinal').style.display = 'block';
+                document.querySelector('.grid-estacoes').style.opacity = '0.5'; 
+            }
+        }
+
+        function gerarCertificado() {
+            let nomeInput = document.getElementById('nomeVisitante').value.trim();
+            if(!nomeInput) {
+                alert("Por favor, digite seu nome antes de gerar o certificado!");
+                return;
+            }
+
+            let botao = document.querySelector('.btn-final');
+            botao.innerText = "Gerando Imagem...";
+            botao.style.background = "#555";
+            botao.disabled = true;
+
+            // Preenche os dados
+            document.getElementById('nomeNoCertificado').innerText = nomeInput;
+            let hoje = new Date();
+            document.getElementById('dataCertificado').innerText = "Data: " + hoje.toLocaleDateString('pt-BR');
+
+            let elemento = document.getElementById('certificado-layout');
+
+            // html2canvas cria a imagem
+            html2canvas(elemento, { scale: 2, useCORS: true }).then(canvas => {
+                // Transforma o canvas em uma URL de imagem (base64)
+                let imageDataURL = canvas.toDataURL("image/png");
+
+                // Coloca a imagem na tag <img> visível
+                document.getElementById('img-certificado').src = imageDataURL;
+
+                // Configura o botão de download
+                let linkDownload = document.getElementById('btn-download-img');
+                linkDownload.href = imageDataURL;
+                linkDownload.download = 'Certificado_' + nomeInput.replace(/\s+/g, '_') + '.png';
+
+                // Esconde o formulário e mostra a imagem
+                document.getElementById('formularioFinal').style.display = 'none';
+                document.getElementById('resultado-imagem').style.display = 'block';
+
+                // Rola a tela suavemente para baixo para a pessoa ver o certificado
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+
+                // Como a missão acabou, limpa o cache para o próximo visitante caso usem o mesmo aparelho
+                localStorage.removeItem('passaporteFair');
+                
+            }).catch(erro => {
+                alert("Houve um erro ao gerar a imagem. Tente novamente.");
+                botao.innerText = "Gerar Certificado";
+                botao.style.background = "#ffaa00";
+                botao.disabled = false;
+            });
+        }
+
+        function resetarPassaporte() {
+            localStorage.removeItem('passaporteFair');
+            window.location.reload(); 
+        }
+
+        atualizarInterface();
+    </script>
+</body>
+</html>
